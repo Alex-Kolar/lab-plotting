@@ -10,6 +10,10 @@ from lmfit.models import SineModel, ConstantModel
 DATA_DIR = ('/Users/alexkolar/Library/CloudStorage/Box-Box/Zhonglab/Lab data/Ring Resonators'
             '/Mounted_device_mk_5/10mK/2026_03_30/afc_longterm')
 
+# experiment params
+visibility = 0.378
+visibility_err = 0.031
+
 # plotting params
 mpl.rcParams.update({'font.sans-serif': 'Helvetica',
                      'font.size': 12})
@@ -18,7 +22,7 @@ PLOT_COUNTS = False  # plot total counts from each file
 PLOT_FREQS = False  # plot frequencies from each file
 xlim_input = (-0.05, 0.05)
 xlim_echo = (0.95, 1.05)
-echo_region = (0.99, 1.01)
+echo_bg_region = (0.96, 1.04)
 
 
 def sort_func(filename):
@@ -69,17 +73,25 @@ bins -= center
 
 # calculate g(2)
 all_hist = np.sum(all_counts, axis=0)
-idx_echo = np.where(np.logical_and(bins >= echo_region[0], bins <= echo_region[1]))[0]
+idx_echo = np.where(np.logical_and(bins >= echo_bg_region[0], bins <= echo_bg_region[1]))[0]
 print('echo idx:', idx_echo)
-idx_uncorr_echo = np.where(np.logical_and(bins >= echo_region[0]-2, bins <= echo_region[1]-2))[0]
+idx_uncorr_echo = np.where(np.logical_and(bins >= echo_bg_region[0] - 2, bins <= echo_bg_region[1] - 2))[0]
 print('uncorrelated echo idx:', idx_uncorr_echo)
+
 bg = np.mean(all_hist[idx_uncorr_echo])
-bg_std = np.std(all_hist[idx_uncorr_echo])
+bg_err = np.std(all_hist[idx_uncorr_echo])
 max_echo = np.max(all_hist[idx_echo])
 g2 = max_echo / bg
-print(f'Background: {bg:.2f} +/- {bg_std:.2f}')
-print(f'Max Echo: {max_echo:.2f}')
-print(f'g(2) = {g2:.2f}')
+g2_err = g2 * (bg_err / bg)
+print(f'Background: {bg:.3f} +/- {bg_err:.3f}')
+print(f'Max Echo: {max_echo:.3f}')
+print(f'g(2) = {g2:.3f} +/- {g2_err:.3f}')
+
+# calculate witness
+witness = 1/(g2 + 2) - (visibility/2)
+witness_err_g2 = (g2_err / g2) / (g2 + 2)
+witness_err = np.sqrt(witness_err_g2**2 + visibility_err**2)
+print(f'Witness: {witness:.3f} +/- {witness_err:.3f}')
 
 
 # plot total number of counts from each file
@@ -148,5 +160,14 @@ plt.ylim(0, 800)
 plt.xlabel(r'Time ($\mathrm{\mu}$s)')
 plt.ylabel('Counts')
 plt.title('Non-Correlated Echo')
+plt.tight_layout()
+plt.show()
+
+g2_counts = all_hist[idx_echo] / all_hist[idx_uncorr_echo]
+plt.plot(bins[idx_echo], g2_counts,
+         color='cornflowerblue')
+plt.xlabel(r'Time ($\mathrm{\mu}$s)')
+plt.ylabel('g(2)')
+plt.title('g(2) Correlation')
 plt.tight_layout()
 plt.show()
