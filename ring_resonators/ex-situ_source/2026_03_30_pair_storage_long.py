@@ -2,9 +2,8 @@ import glob
 import os
 import numpy as np
 import matplotlib as mpl
-import matplotlib.ticker as tck
 import matplotlib.pyplot as plt
-from lmfit.models import SineModel, ConstantModel
+from lmfit import Model
 
 
 DATA_DIR = ('/Users/alexkolar/Library/CloudStorage/Box-Box/Zhonglab/Lab data/Ring Resonators'
@@ -18,11 +17,12 @@ visibility_err = 0.031
 mpl.rcParams.update({'font.sans-serif': 'Helvetica',
                      'font.size': 12})
 PLOT_ALL_FILES = False
-PLOT_COUNTS = False  # plot total counts from each file
+PLOT_COUNTS = True  # plot total counts from each file
 PLOT_FREQS = False  # plot frequencies from each file
 xlim_input = (-0.05, 0.05)
 xlim_echo = (0.95, 1.05)
-echo_bg_region = (0.96, 1.04)
+echo_bg_region = (0.99, 1.01)
+echo_bg_region_wide = (0.94, 1.06)
 
 
 def sort_func(filename):
@@ -32,7 +32,11 @@ def sort_func(filename):
     except ValueError:
         return 0
 
+def triangle_bg(t,t0,slope,height):
+    return height - np.abs(slope*(t-t0))
 
+
+# gather files
 all_files = glob.glob(os.path.join(DATA_DIR, '*.npz'))
 all_files.sort(key=sort_func)
 
@@ -71,7 +75,7 @@ bins -= center
 # bins = all_bins[0]
 # bins -= 0.2
 
-# calculate g(2)
+# calculate g(2) using mean and std of uncorrelated echo
 all_hist = np.sum(all_counts, axis=0)
 idx_echo = np.where(np.logical_and(bins >= echo_bg_region[0], bins <= echo_bg_region[1]))[0]
 print('echo idx:', idx_echo)
@@ -92,6 +96,29 @@ witness = 1/(g2 + 2) - (visibility/2)
 witness_err_g2 = (g2_err / g2) / (g2 + 2)
 witness_err = np.sqrt(witness_err_g2**2 + visibility_err**2)
 print(f'Witness: {witness:.3f} +/- {witness_err:.3f}')
+
+# calculate g(2) using triangle fit of uncorrelated echo
+idx_bg_wide = np.where(np.logical_and(bins >= echo_bg_region_wide[0]-2, bins <= echo_bg_region_wide[1]-2))[0]
+bg_model = Model(triangle_bg)
+res_bg = bg_model.fit(all_hist[idx_bg_wide], t=bins[idx_bg_wide],
+                      t0=-1, slope=200, height=200)
+# print(res_bg.fit_report())
+plt.plot(bins[idx_bg_wide], all_hist[idx_bg_wide], 'o')
+plt.plot(bins[idx_bg_wide], res_bg.best_fit, '--k')
+plt.plot(bins[idx_bg_wide], res_bg.init_fit, '--r')
+plt.show()
+
+bg_triangle = res_bg.params['height'].value
+bg_triangle_err = res_bg.params['height'].stderr
+g2_triangle = max_echo / bg_triangle
+g2_triangle_err = g2_triangle * (bg_triangle_err / bg_triangle)
+print(f'g(2) (triangle fit): {g2_triangle:.3f} +/- {g2_triangle_err}')
+
+# calculate witness using triangle fit of uncorrelated echo
+witness_triangle = 1/(g2_triangle + 2) - (visibility/2)
+witness_triangle_err_g2 = (g2_triangle_err / g2_triangle) / (g2_triangle + 2)
+witness_triangle_err = np.sqrt(witness_triangle_err_g2**2 + visibility_err**2)
+print(f'Witness (triangle fit): {witness_triangle:.3f} +/- {witness_triangle_err:.3f}')
 
 
 # plot total number of counts from each file
@@ -141,8 +168,8 @@ plt.show()
 
 plt.plot(bins, all_hist,
          color='coral')
-plt.axvline(x=bins[idx_echo[0]])
-plt.axvline(x=bins[idx_echo[-1]])
+# plt.axvline(x=bins[idx_echo[0]])
+# plt.axvline(x=bins[idx_echo[-1]])
 plt.xlim(xlim_echo)
 plt.ylim(0, 800)
 plt.xlabel(r'Time ($\mathrm{\mu}$s)')
@@ -163,11 +190,11 @@ plt.title('Non-Correlated Echo')
 plt.tight_layout()
 plt.show()
 
-g2_counts = all_hist[idx_echo] / all_hist[idx_uncorr_echo]
-plt.plot(bins[idx_echo], g2_counts,
-         color='cornflowerblue')
-plt.xlabel(r'Time ($\mathrm{\mu}$s)')
-plt.ylabel('g(2)')
-plt.title('g(2) Correlation')
-plt.tight_layout()
-plt.show()
+# g2_counts = all_hist[idx_echo] / all_hist[idx_uncorr_echo]
+# plt.plot(bins[idx_echo], g2_counts,
+#          color='cornflowerblue')
+# plt.xlabel(r'Time ($\mathrm{\mu}$s)')
+# plt.ylabel('g(2)')
+# plt.title('g(2) Correlation')
+# plt.tight_layout()
+# plt.show()
