@@ -10,11 +10,12 @@ FILENAME = "/Users/alexkolar/Library/CloudStorage/Box-Box/Zhonglab/Lab data/Ring
 FITTING = True  # add a fit
 WAVELENGTH = 1537.782  # units: nm
 SAVE_FILE = False
-OUTPUT_PATH = "/output_figs/ring_resonators/original/coincidence_1ns.svg"
+OUTPUT_PATH = ("/Users/alexkolar/Desktop/Lab/lab-plotting/output_figs"
+               "/ring_resonators/original/coincidence_100ps_mod_fit.pdf")
 
 # plotting params
 mpl.rcParams.update({'font.sans-serif': 'Arial',
-                     'font.size': 12})
+                     'font.size': 14})
 xlim = (-7, 7)
 color = 'coral'
 
@@ -22,7 +23,7 @@ color = 'coral'
 def g_2_no_delta(x, x0, amplitude, kappa, g):
     x = np.abs(x - x0)
     exp_term = g*np.sinh(g*x) + (kappa/2)*np.cosh(g*x)
-    g_2 = 1 + (np.exp(-kappa * x) / (g ** 2)) * (exp_term ** 2)
+    g_2 = 1 + (np.exp(-kappa * x) / (g ** 2)) * (np.abs(exp_term) ** 2)
     return amplitude * g_2
 
 
@@ -40,8 +41,8 @@ if FITTING:
 
     x0_guess = 0
     amplitude_guess = 40
-    kappa_guess = 2
-    g_guess = 0.5
+    kappa_guess = 1
+    g_guess = 0.25
 
     res = model.fit(df["Counts"], x=time,
                     x0=x0_guess,
@@ -54,9 +55,9 @@ if FITTING:
 # plotting
 fig, ax = plt.subplots()
 
-ax.bar(time, coincidence, width=time_diff, color=color)
+ax.bar(time, coincidence, width=time_diff, color=color, label='Data')
 if FITTING:
-    ax.plot(time, res.best_fit, 'k--')
+    ax.plot(time, res.best_fit, 'k--', label='Fit')
 
     # extract relevant info
     kappa = res.params['kappa'].value  # unit: 2*pi*GHz
@@ -72,10 +73,16 @@ if FITTING:
                 horizontalalignment='left', verticalalignment='top')
     t.set_transform(ax.transAxes)
 
+    # test_exp = np.heaviside(time, 1) * np.exp(-time * res.params['kappa'].value)
+    # test_exp *= 200
+    # test_exp += res.params['amplitude'].value
+    # ax.plot(time, test_exp, ls=':', color='k')
+
 ax.set_xlim(xlim)
 ax.set_xlabel("Timing Offset (ns)")
 ax.set_ylabel("Coincidence Counts")
-ax.set_title("100 ps Bin Width")
+ax.set_title("Two-Photon Coincidence")
+plt.legend(shadow=True)
 
 fig.tight_layout()
 if SAVE_FILE:

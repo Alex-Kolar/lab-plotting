@@ -10,14 +10,25 @@ from lmfit.models import ConstantModel, BreitWignerModel
 from ring_resonators.cavity_fit.cavity_metrics import *
 
 
+# # resonance data used to predict pair rate
+# CAVITY_DATA = ("/Users/alexkolar/Library/CloudStorage/Box-Box/Zhonglab/Lab data/Ring Resonators"
+#                "/New_mounted_device/10mK/03262025/SDS00003.csv")
+# SCAN_RANGE = (194805.651, 194814.283)
+#
+# # parameters for the device (to use for pair rate calculation)
+# n_eff = 2.18
+# L = np.pi * 220e-6  # unit: m
+# c = 3e8  # unit: m/s
+# gamma = (0.0028807694600181634, 0.00044581372164523476)  # two solutions
+
 # resonance data used to predict pair rate
 CAVITY_DATA = ("/Users/alexkolar/Library/CloudStorage/Box-Box/Zhonglab/Lab data/Ring Resonators"
-               "/New_mounted_device/10mK/03262025/SDS00003.csv")
-SCAN_RANGE = (194805.651, 194814.283)
+               "/New_mounted_device/10mK/06032025/SDS00005.csv")
+SCAN_RANGE = (194830.019, 194838.606)
 
 # parameters for the device (to use for pair rate calculation)
 n_eff = 2.18
-L = np.pi * 220e-6  # unit: m
+L = np.pi * 440e-6  # unit: m
 c = 3e8  # unit: m/s
 gamma = (0.0028807694600181634, 0.00044581372164523476)  # two solutions
 

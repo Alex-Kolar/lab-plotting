@@ -7,7 +7,7 @@ from lmfit.models import GaussianModel, ConstantModel
 
 
 FILENAME = ("/Users/alexkolar/Library/CloudStorage/Box-Box/Zhonglab/Lab data/Ring Resonators"
-            "/New_mounted_device/10mK/coincidence_2025_05_27/SDS00001.csv")
+            "/mounted_device_mk_2/10mK/coincidence_2025_05_27/SDS00001.csv")
 
 # plotting params
 mpl.rcParams.update({'font.sans-serif': 'Helvetica',

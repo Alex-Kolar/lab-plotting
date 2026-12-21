@@ -30,7 +30,7 @@ mpl.rcParams.update({'font.sans-serif': 'Helvetica',
                      'font.size': 12})
 color = 'cornflowerblue'
 color_coincidence = 'coral'
-PLOT_ALL_COINCIDENCE = False  # plot all fitted coincidence curves
+PLOT_ALL_COINCIDENCE = True  # plot all fitted coincidence curves
 
 
 # efficiencies

@@ -20,7 +20,7 @@ color = 'cornflowerblue'
 color_area = 'mediumpurple'
 color_coincidence = 'coral'
 x_range = 50
-PLOT_ALL_COINCIDENCE = False  # plot all fitted coincidence curves
+PLOT_ALL_COINCIDENCE = True  # plot all fitted coincidence curves
 
 # parameters from experiment
 input_power = 1.5e3  # unit: uW
